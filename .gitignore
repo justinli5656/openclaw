@@ -103,6 +103,8 @@ package-lock.json
 .claude/
 .agent/
 skills-lock.json
+.openclaw-state/
+config/.runtime.openclaw.json
 
 # Local iOS signing overrides
 apps/ios/LocalSigning.xcconfig
@@ -134,6 +136,9 @@ ui/src/ui/__screenshots__
 ui/src/ui/views/__screenshots__
 ui/.vitest-attachments
 docs/superpowers
+logs/runtime/
+ops/lobster/.local/
+ops/lobster/.deploy-state/
 
 # Deprecated changelog fragment workflow
 changelog/fragments/

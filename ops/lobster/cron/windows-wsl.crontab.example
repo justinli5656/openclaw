@@ -1,0 +1,5 @@
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+
+# WSL variant for a Windows host that prefers cron over Task Scheduler.
+*/15 * * * * cd /mnt/c/Users/m1312/projects/lobster-dev && bash scripts/mac/deploy-lobster-runtime.sh >> /mnt/c/Users/m1312/services/lobster-runtime/logs/cron-sync.log 2>&1

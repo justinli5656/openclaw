@@ -1,0 +1,12 @@
+{
+  "_note": "Compatibility mirror for local ops. Runtime config lives in config/openclaw.json.",
+  "feishu": {
+    "connection_type": "websocket",
+    "credentials": {
+      "app_id_env": "FEISHU_APP_ID",
+      "app_secret_env": "FEISHU_APP_SECRET",
+      "domain_env": "FEISHU_DOMAIN"
+    },
+    "webhook_url": null
+  }
+}

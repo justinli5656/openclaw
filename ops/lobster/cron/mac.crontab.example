@@ -1,0 +1,5 @@
+SHELL=/bin/bash
+PATH=/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin
+
+# Sync and redeploy the Mac Lobster runtime every 15 minutes.
+*/15 * * * * cd "$HOME/projects/lobster-dev" && bash scripts/mac/deploy-lobster-runtime.sh >> "$HOME/services/lobster-runtime/logs/cron-sync.log" 2>&1

@@ -1,0 +1,204 @@
+{
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "deepseek/deepseek-chat",
+        "fallbacks": [
+          "codex-cli/gpt-5.4"
+        ]
+      },
+      "workspace": "C:/Users/m1312/openclaw-auto/agents/my-agent",
+      "repoRoot": "C:/Users/m1312/openclaw-auto",
+      "skipBootstrap": true,
+      "cliBackends": {
+        "codex-cli": {
+          "command": "C:/Users/m1312/.codex/.sandbox-bin/codex.exe",
+          "args": [
+            "exec",
+            "--json",
+            "--color",
+            "never",
+            "--sandbox",
+            "workspace-write",
+            "--skip-git-repo-check"
+          ],
+          "resumeArgs": [
+            "exec",
+            "resume",
+            "{sessionId}",
+            "--color",
+            "never",
+            "--sandbox",
+            "workspace-write",
+            "--skip-git-repo-check"
+          ],
+          "output": "jsonl",
+          "resumeOutput": "text",
+          "modelArg": "--model",
+          "imageArg": "--image",
+          "sessionMode": "existing"
+        }
+      },
+      "userTimezone": "Asia/Shanghai",
+      "timeFormat": "24",
+      "compaction": {
+        "mode": "safeguard",
+        "keepRecentTokens": 24000,
+        "maxHistoryShare": 0.55,
+        "postIndexSync": "async",
+        "memoryFlush": {
+          "enabled": true,
+          "softThresholdTokens": 8000,
+          "forceFlushTranscriptBytes": "512kb",
+          "systemPrompt": "The session is nearing compaction. Persist only durable, useful memory for future work.",
+          "prompt": "Write lasting user preferences, environment facts, deployment details, and unresolved follow-up items into MEMORY.md or memory/YYYY-MM-DD.md as appropriate. Prefer concise notes. Reply with NO_REPLY if nothing should be stored."
+        }
+      },
+      "memorySearch": {
+        "enabled": true,
+        "fallback": "none",
+        "sources": [
+          "memory",
+          "sessions"
+        ],
+        "extraPaths": [
+          "ops"
+        ],
+        "experimental": {
+          "sessionMemory": true
+        },
+        "query": {
+          "maxResults": 8,
+          "minScore": 0.12,
+          "hybrid": {
+            "enabled": true,
+            "candidateMultiplier": 4,
+            "textWeight": 0.55,
+            "vectorWeight": 0.45,
+            "mmr": {
+              "enabled": true,
+              "lambda": 0.7
+            },
+            "temporalDecay": {
+              "enabled": true,
+              "halfLifeDays": 14
+            }
+          }
+        },
+        "sync": {
+          "watch": true,
+          "watchDebounceMs": 1500,
+          "onSearch": true,
+          "onSessionStart": true,
+          "intervalMinutes": 10,
+          "sessions": {
+            "deltaBytes": 20000,
+            "deltaMessages": 8,
+            "postCompactionForce": true
+          }
+        },
+        "cache": {
+          "enabled": true,
+          "maxEntries": 50000
+        },
+        "chunking": {
+          "tokens": 500,
+          "overlap": 80
+        }
+      }
+    },
+    "list": [
+      {
+        "id": "main",
+        "name": "咪匠",
+        "default": true,
+        "workspace": "C:/Users/m1312/openclaw-auto/agents/my-agent",
+        "model": {
+          "primary": "deepseek/deepseek-chat",
+          "fallbacks": [
+            "codex-cli/gpt-5.4"
+          ]
+        },
+        "identity": {
+          "name": "咪匠",
+          "emoji": "🛠",
+          "theme": "green"
+        },
+        "groupChat": {
+          "mentionPatterns": [
+            "咪匠",
+            "Mi-Jiang",
+            "mijiang"
+          ]
+        },
+        "subagents": {
+          "allowAgents": [
+            "codex-ops"
+          ]
+        }
+      },
+      {
+        "id": "codex-ops",
+        "name": "Codex Ops",
+        "workspace": "C:/Users/m1312/openclaw-auto/agents/codex-ops",
+        "model": {
+          "primary": "codex-cli/gpt-5.4",
+          "fallbacks": []
+        },
+        "identity": {
+          "name": "Codex Ops",
+          "emoji": "⚙️",
+          "theme": "indigo"
+        },
+        "groupChat": {
+          "mentionPatterns": [
+            "codex",
+            "Codex",
+            "编码代理",
+            "运维代理"
+          ]
+        }
+      }
+    ]
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "restart": true,
+    "ownerDisplay": "raw"
+  },
+  "channels": {
+    "feishu": {
+      "enabled": false,
+      "domain": "feishu",
+      "connectionMode": "websocket",
+      "defaultAccount": "default",
+      "heartbeat": {
+        "visibility": "visible",
+        "intervalMs": 30000
+      },
+      "accounts": {
+        "default": {
+          "domain": "feishu",
+          "connectionMode": "websocket"
+        }
+      }
+    }
+  },
+  "gateway": {
+    "port": 4000,
+    "mode": "local",
+    "bind": "loopback"
+  },
+  "plugins": {
+    "entries": {
+      "feishu": {
+        "enabled": true
+      }
+    }
+  },
+  "meta": {
+    "lastTouchedVersion": "2026.3.24",
+    "lastTouchedAt": "2026-03-25T03:55:28.234Z"
+  }
+}
