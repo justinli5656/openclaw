@@ -2,6 +2,10 @@
 
 This kit keeps Mac and Windows Lobster agents aligned at the feature level while letting each host keep its own runtime implementation.
 
+## Canonical policy
+
+Use `ops/lobster/SOP.md` as the source of truth for branch roles, sync boundaries, pause conditions, and deployment rules.
+
 ## Recommended layout
 
 Keep one Git-backed development repo per host and one runtime checkout per host:
@@ -29,6 +33,15 @@ Mapping for this repo:
 - Shared logic: `agents/`, `config/`, `ops/`, `scripts/lobster/`
 - Mac-only ops: `scripts/mac/`, `ops/lobster/pm2/ecosystem.mac.cjs`, `ops/lobster/cron/mac.crontab.example`
 - Windows-only ops: `start-gateway*.ps1`, `check-gateway-port.ps1`, `scripts/windows/`, `ops/lobster/pm2/ecosystem.windows.cjs`
+
+## Standard branch model
+
+- `origin` points to the operator-owned fork that both hosts can push.
+- `upstream` points to `https://github.com/openclaw/openclaw.git`.
+- `origin/codex/lobster-dev` is the shared development branch for Windows and Mac.
+- `origin/main` is the stable deployment branch for runtime hosts.
+- Development checkouts may work on `origin/codex/lobster-dev`.
+- Runtime checkouts must deploy only `origin/main`.
 
 ## Current live agent wiring
 
@@ -96,7 +109,7 @@ Mac and Windows should each keep their own real `.env`; do not sync it.
 ## Script map
 
 - `scripts/lobster/check-dual-platform-layout.mjs`
-  - Verifies the expected cross-platform kit files and package entrypoints exist.
+  - Verifies the expected cross-platform kit files, SOP, memory pointers, and package entrypoints exist.
 - `scripts/lobster/smoke-runtime.mjs`
   - Verifies deploy scripts still contain lock, sync, test, restart, health-check, and rollback stages.
 - `scripts/lobster/render-runtime-config.mjs`
@@ -122,7 +135,7 @@ Mac and Windows should each keep their own real `.env`; do not sync it.
 - `scripts/windows/healthcheck-lobster.ps1`
   - Runs port and OpenClaw probe checks after deploy.
 - `scripts/windows/register-lobster-runtime-task.ps1`
-  - Registers a Windows Scheduled Task for periodic runtime sync/deploy.
+  - Registers a Windows Scheduled Task for periodic runtime sync and deploy.
 
 ## PM2 hosting
 
@@ -172,6 +185,22 @@ Standard deploy order on both hosts:
 8. Persist new successful revision
 9. Roll back automatically if any step fails
 
+Steady-state deploys should be triggered from the runtime checkout so the deploy tooling matches the same `origin/main` revision that the runtime will execute.
+
+Mac:
+
+```bash
+cd "$LOBSTER_RUNTIME_ROOT"
+bash scripts/mac/deploy-lobster-runtime.sh
+```
+
+Windows:
+
+```powershell
+Set-Location $env:LOBSTER_RUNTIME_ROOT
+powershell -ExecutionPolicy Bypass -File scripts/windows/deploy-lobster-runtime.ps1
+```
+
 ## Rollback
 
 Automatic rollback is built into both deploy scripts. Manual recovery stays simple:
@@ -210,16 +239,10 @@ This repo keeps the Mac and Windows Lobster agents on the same feature version w
 - Develop only in the Git-backed dev checkout.
 - Treat the runtime checkout as disposable and hard-sync it from Git.
 - Keep `.env`, credentials, logs, and runtime state local to each machine.
+- Use `origin/codex/lobster-dev` for cross-host development sync.
+- Use `origin/main` for stable runtime deployment.
 - Add every meaningful ops change to `ops/devops-log.md`.
 - If the other host must follow up, add the task to `ops/sync-manifest.md`.
 - Run `pnpm lobster:verify` before deploy.
 - If a change touches shared business behavior and the correct resolution is unclear, stop and confirm before deploy.
-
-## Common commands
-
-- Verify: `pnpm lobster:verify`
-- Mac deploy: `bash scripts/mac/deploy-lobster-runtime.sh`
-- Windows deploy: `powershell -ExecutionPolicy Bypass -File scripts/windows/deploy-lobster-runtime.ps1`
-- Mac health check: `bash scripts/mac/healthcheck-lobster.sh`
-- Windows health check: `powershell -ExecutionPolicy Bypass -File scripts/windows/healthcheck-lobster.ps1`
 ```

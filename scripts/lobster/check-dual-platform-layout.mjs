@@ -10,8 +10,13 @@ const repoRoot = path.resolve(
 );
 
 const requiredFiles = [
+  ".agents/skills/lobster-sync-deploy/SKILL.md",
+  "agents/my-agent/memory/lobster-sync-deploy-sop.md",
+  "agents/codex-ops/memory/lobster-sync-deploy-sop.md",
+  "ops/lobster/SOP.md",
   "ops/lobster/README.md",
   "ops/lobster/RUNBOOK.md",
+  "ops/lobster/mac-first-sync-and-deploy.txt",
   "ops/lobster/pm2/ecosystem.mac.cjs",
   "ops/lobster/pm2/ecosystem.windows.cjs",
   "ops/lobster/cron/mac.crontab.example",

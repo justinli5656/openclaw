@@ -97,3 +97,9 @@ Append new entries; do not rewrite older entries unless correcting facts.
 - Summary: Added a plain-text command pack for the Mac OpenClaw agent so the host can execute first-time sync, local env setup, deploy, verification, and rollback in a fixed order without manual reformatting.
 - Files: ops/lobster/mac-first-sync-and-deploy.txt
 - Verification: Instruction pack written under `ops/lobster/` for direct forwarding to the Mac host.
+
+## 2026-03-27 15:35 Asia/Shanghai | windows-openclaw
+- Topic: Standardize Lobster cross-host SOP, memory, and agent workflow
+- Summary: Added a canonical Lobster cross-host SOP, a repo-local Lobster sync/deploy skill, agent long-term memory pointers, and updated the README, runbook, sync manifest, and Mac command pack to separate `origin/codex/lobster-dev` development sync from `origin/main` stable deployment. The steady-state deploy rule now points hosts at the runtime checkout so deploy tooling matches the stable branch being executed.
+- Files: ops/lobster/SOP.md; .agents/skills/lobster-sync-deploy/SKILL.md; agents/my-agent/memory/lobster-sync-deploy-sop.md; agents/codex-ops/memory/lobster-sync-deploy-sop.md; agents/my-agent/TOOLS.md; agents/codex-ops/TOOLS.md; tools.md; ops/lobster/README.md; ops/lobster/RUNBOOK.md; ops/sync-manifest.md; ops/lobster/mac-first-sync-and-deploy.txt; scripts/lobster/check-dual-platform-layout.mjs
+- Verification: `node scripts/lobster/check-dual-platform-layout.mjs` and `node scripts/lobster/smoke-runtime.mjs`

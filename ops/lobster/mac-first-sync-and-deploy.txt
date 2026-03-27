@@ -1,25 +1,31 @@
-Mac OpenClaw Agent 执行指令
+Mac OpenClaw Agent command pack
 
-目标：
-将 Mac 主机接入当前 Lobster 双端开发/运行体系，并完成首次同步、部署、PM2 托管、健康检查和 codex-ops 联通验证。
+Purpose:
+- bootstrap the Mac host into the Lobster dual-platform workflow
+- keep Mac development sync on `origin/codex/lobster-dev`
+- keep Mac stable deployment on `origin/main`
+- avoid hand-copying repo files from Windows
 
-执行要求：
-1. 按顺序执行，不要并行。
-2. 除 `.env`、凭证、`.openclaw-state/`、`.deploy-state/` 外，不要手工复制 Windows 运行态文件。
-3. 代码同步只走 Git。
-4. 若遇共享业务逻辑冲突，不要擅自修改，先停下并汇报。
-5. 如果只是路径、依赖、PM2、cron、端口占用等常规工程问题，可以直接修复并继续。
-
-如果当前 Git 仓库不是官方仓库，请先把下面命令中的 ORIGIN_URL 改成真实仓库地址。
+Rules:
+1. Execute sections in order.
+2. Do not sync `.env`, credentials, `.openclaw-state/`, `.deploy-state/`, cache, or logs from Windows.
+3. Code sync goes through Git only.
+4. If a task would change shared prompts, routing, or business semantics, stop and report.
+5. If the issue is path, dependency, PM2, cron, port, or command resolution, fix it directly and continue.
 
 ==================================================
-第 1 段：首次初始化与同步
+Section 1: First-time bootstrap
 ==================================================
 
 ```bash
 set -euo pipefail
 
-echo "== Mac Lobster: init start =="
+export FORK_URL="${FORK_URL:-https://github.com/justinli5656/openclaw.git}"
+export UPSTREAM_URL="https://github.com/openclaw/openclaw.git"
+export DEV_ROOT="$HOME/projects/lobster-dev"
+export RUNTIME_ROOT="$HOME/services/lobster-runtime"
+export DEV_BRANCH="codex/lobster-dev"
+export DEPLOY_BRANCH="main"
 
 if ! command -v brew >/dev/null 2>&1; then
   echo "Homebrew is required first: https://brew.sh"
@@ -32,24 +38,35 @@ npm install -g pnpm@10.32.1 pm2
 
 mkdir -p "$HOME/projects" "$HOME/services"
 
-export ORIGIN_URL="https://github.com/openclaw/openclaw.git"
-
-if [ ! -d "$HOME/projects/lobster-dev/.git" ]; then
-  git clone "$ORIGIN_URL" "$HOME/projects/lobster-dev"
+if [ ! -d "$DEV_ROOT/.git" ]; then
+  git clone "$FORK_URL" "$DEV_ROOT"
 fi
 
-cd "$HOME/projects/lobster-dev"
-git fetch origin
-git pull --rebase origin main || true
+cd "$DEV_ROOT"
+git remote set-url origin "$FORK_URL"
+if git remote get-url upstream >/dev/null 2>&1; then
+  git remote set-url upstream "$UPSTREAM_URL"
+else
+  git remote add upstream "$UPSTREAM_URL"
+fi
 
+git fetch origin
+git fetch upstream
+git checkout -B "$DEV_BRANCH" "origin/$DEV_BRANCH"
 pnpm install
 
-export LOBSTER_DEV_ROOT="$HOME/projects/lobster-dev"
-export LOBSTER_RUNTIME_ROOT="$HOME/services/lobster-runtime"
-export LOBSTER_GIT_BRANCH="main"
-export LOBSTER_GATEWAY_PORT="4000"
-export LOBSTER_PM2_APP_NAME="lobster-runtime-mac"
-export LOBSTER_CODEX_COMMAND="$HOME/.codex/.sandbox-bin/codex"
+mkdir -p "$RUNTIME_ROOT"
+```
+
+==================================================
+Section 2: Mac environment baseline
+==================================================
+
+```bash
+set -euo pipefail
+
+export DEV_ROOT="$HOME/projects/lobster-dev"
+export RUNTIME_ROOT="$HOME/services/lobster-runtime"
 
 if ! grep -q 'LOBSTER_DEV_ROOT=' "$HOME/.zshrc" 2>/dev/null; then
   cat >> "$HOME/.zshrc" <<'EOF'
@@ -64,85 +81,14 @@ export LOBSTER_CODEX_COMMAND="$HOME/.codex/.sandbox-bin/codex"
 EOF
 fi
 
-cp -n .env.example .env
-
-bash scripts/mac/sync-lobster-runtime.sh
-cp .env "$LOBSTER_RUNTIME_ROOT/.env"
-
-echo "== Mac Lobster: init done =="
-echo "Next: fill local secrets in .env and $LOBSTER_RUNTIME_ROOT/.env"
+cp -n "$DEV_ROOT/.env.example" "$DEV_ROOT/.env"
 ```
 
-==================================================
-第 2 段：写入 Mac 本机环境变量模板
-==================================================
-
-说明：
-1. 这段会把必要键补进 `.env`。
-2. 执行完后，必须手动把 `replace-me` 改成 Mac 本机真实值。
-3. 不要把 Windows 的 `.env` 直接搬过来。
-
-```bash
-set -euo pipefail
-
-export LOBSTER_DEV_ROOT="$HOME/projects/lobster-dev"
-export LOBSTER_RUNTIME_ROOT="$HOME/services/lobster-runtime"
-
-cd "$LOBSTER_DEV_ROOT"
-
-python3 - <<'PY'
-from pathlib import Path
-
-dev_env = Path(".env")
-runtime_env = Path.home() / "services" / "lobster-runtime" / ".env"
-
-required_lines = [
-    "",
-    "# --- Mac Lobster local runtime ---",
-    "OPENCLAW_GATEWAY_TOKEN=replace-me-with-a-long-random-token",
-    "LOBSTER_DEV_ROOT=" + str(Path.home() / "projects" / "lobster-dev"),
-    "LOBSTER_RUNTIME_ROOT=" + str(Path.home() / "services" / "lobster-runtime"),
-    "LOBSTER_GIT_BRANCH=main",
-    "LOBSTER_GATEWAY_PORT=4000",
-    "LOBSTER_PM2_APP_NAME=lobster-runtime-mac",
-    "LOBSTER_CODEX_COMMAND=" + str(Path.home() / ".codex" / ".sandbox-bin" / "codex"),
-    "FEISHU_DOMAIN=feishu",
-    "# If Mac also connects Feishu, fill these:",
-    "# FEISHU_APP_ID=",
-    "# FEISHU_APP_SECRET=",
-    "# Fill at least one real model provider key:",
-    "# OPENAI_API_KEY=",
-    "# ANTHROPIC_API_KEY=",
-    "# GEMINI_API_KEY=",
-]
-
-for env_path in [dev_env, runtime_env]:
-    env_path.parent.mkdir(parents=True, exist_ok=True)
-    if not env_path.exists():
-        env_path.write_text("", encoding="utf-8")
-    content = env_path.read_text(encoding="utf-8")
-    if any(line and line not in content for line in required_lines):
-        with env_path.open("a", encoding="utf-8") as f:
-            for line in required_lines:
-                if line and line not in content:
-                    f.write(line + "\n")
-print("Updated .env templates:")
-print(" -", dev_env.resolve())
-print(" -", runtime_env.resolve())
-PY
-
-echo "Now edit these two files and replace replace-me values:"
-echo "  .env"
-echo "  $HOME/services/lobster-runtime/.env"
-```
+Fill the Mac-local `.env` values after this step. Do not copy the Windows `.env`.
 
 ==================================================
-第 3 段：部署、托管、联通验证
+Section 3: First runtime bootstrap
 ==================================================
-
-执行前确认：
-1. `.env` 里的 `replace-me` 已改成真实值。
-2. `LOBSTER_CODEX_COMMAND` 指向 Mac 本机真实 Codex 路径。
 
 ```bash
 set -euo pipefail
@@ -150,53 +96,33 @@ set -euo pipefail
 export LOBSTER_DEV_ROOT="$HOME/projects/lobster-dev"
 export LOBSTER_RUNTIME_ROOT="$HOME/services/lobster-runtime"
 export LOBSTER_GIT_BRANCH="main"
-export LOBSTER_GATEWAY_PORT="4000"
-export LOBSTER_PM2_APP_NAME="lobster-runtime-mac"
-export LOBSTER_CODEX_COMMAND="$HOME/.codex/.sandbox-bin/codex"
 
 cd "$LOBSTER_DEV_ROOT"
-
-echo "== 1) Verify lobster kit =="
-pnpm lobster:verify
-
-echo "== 2) Deploy runtime =="
-bash scripts/mac/deploy-lobster-runtime.sh
-
-echo "== 3) Save PM2 process list =="
-cd "$LOBSTER_RUNTIME_ROOT"
-pm2 save
-
-echo "== 4) Enable PM2 startup =="
-pm2 startup || true
-echo "If pm2 printed a sudo command above, run that command once, then run: pm2 save"
-
-echo "== 5) Install cron sync =="
-cd "$LOBSTER_DEV_ROOT"
-crontab ops/lobster/cron/mac.crontab.example
-crontab -l
-
-echo "== 6) Health check =="
-cd "$LOBSTER_RUNTIME_ROOT"
-bash scripts/mac/healthcheck-lobster.sh
-
-echo "== 7) PM2 status =="
-pm2 status
-
-echo "== 8) Check rendered runtime config =="
-grep -n '"repoRoot"\|"workspace"\|"command"\|"port"' config/.runtime.openclaw.json || true
-
-echo "== 9) Check codex-ops =="
-pnpm openclaw agent --agent codex-ops --message "Reply with exactly: Codex OK" --json
-
-echo "== 10) Optional channel probe =="
-pnpm openclaw channels status --probe || true
-
-echo "== Mac Lobster deployment finished =="
+bash scripts/mac/sync-lobster-runtime.sh
+cp .env "$LOBSTER_RUNTIME_ROOT/.env"
 ```
 
 ==================================================
-第 4 段：失败时回滚
+Section 4: Development sync on Mac
 ==================================================
+
+Use this when Mac is the active development host.
+
+```bash
+set -euo pipefail
+
+cd "$HOME/projects/lobster-dev"
+git fetch origin
+git checkout codex/lobster-dev
+git pull --rebase origin codex/lobster-dev
+pnpm lobster:verify
+```
+
+==================================================
+Section 5: Stable deployment on Mac
+==================================================
+
+Use this only after the target revision has been promoted to `origin/main`.
 
 ```bash
 set -euo pipefail
@@ -204,6 +130,35 @@ set -euo pipefail
 export LOBSTER_RUNTIME_ROOT="$HOME/services/lobster-runtime"
 
 cd "$LOBSTER_RUNTIME_ROOT"
+git fetch origin
+git checkout main
+git pull --rebase origin main
+bash scripts/mac/deploy-lobster-runtime.sh
+pm2 save
+pm2 status
+```
+
+==================================================
+Section 6: Post-deploy verification
+==================================================
+
+```bash
+set -euo pipefail
+
+cd "$HOME/services/lobster-runtime"
+bash scripts/mac/healthcheck-lobster.sh
+grep -n '"repoRoot"\|"workspace"\|"command"\|"port"' config/.runtime.openclaw.json || true
+pnpm openclaw agent --agent codex-ops --message "Reply with exactly: Codex OK" --json
+```
+
+==================================================
+Section 7: Rollback
+==================================================
+
+```bash
+set -euo pipefail
+
+cd "$HOME/services/lobster-runtime"
 git reset --hard "$(cat .deploy-state/last-success.txt)"
 pnpm install --frozen-lockfile
 pm2 startOrReload ops/lobster/pm2/ecosystem.mac.cjs --update-env
@@ -211,28 +166,13 @@ bash scripts/mac/healthcheck-lobster.sh
 ```
 
 ==================================================
-成功标准
+Return these outputs after execution
 ==================================================
 
-满足下面几点，就算 Mac 已完成首次上线：
-
-1. `pnpm lobster:verify` 通过
-2. `bash scripts/mac/deploy-lobster-runtime.sh` 成功
-3. `bash scripts/mac/healthcheck-lobster.sh` 成功
-4. `pm2 status` 里 `lobster-runtime-mac` 在线
-5. `config/.runtime.openclaw.json` 里 `main` 指向 `agents/my-agent`
-6. `config/.runtime.openclaw.json` 里 `codex-ops` 指向 `agents/codex-ops`
-7. `pnpm openclaw agent --agent codex-ops --message "Reply with exactly: Codex OK" --json` 返回 `Codex OK`
-
-==================================================
-执行后回传内容
-==================================================
-
-请回传以下结果，方便继续判断是否已完全联通：
-
-1. `pnpm lobster:verify` 输出
-2. `bash scripts/mac/deploy-lobster-runtime.sh` 输出
-3. `bash scripts/mac/healthcheck-lobster.sh` 输出
-4. `pm2 status` 输出
-5. `grep -n '"repoRoot"\|"workspace"\|"command"\|"port"' config/.runtime.openclaw.json` 输出
-6. `pnpm openclaw agent --agent codex-ops --message "Reply with exactly: Codex OK" --json` 输出
+1. `git remote -v`
+2. `git branch --show-current`
+3. `pnpm lobster:verify`
+4. `bash scripts/mac/deploy-lobster-runtime.sh`
+5. `bash scripts/mac/healthcheck-lobster.sh`
+6. `pm2 status`
+7. `pnpm openclaw agent --agent codex-ops --message "Reply with exactly: Codex OK" --json`

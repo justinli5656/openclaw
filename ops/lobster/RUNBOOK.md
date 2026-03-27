@@ -2,6 +2,13 @@
 
 This runbook is for routine business-side engineering work. It assumes shared behavior must stay aligned across Mac and Windows, while startup and deployment stay platform-specific.
 
+## 0. Choose the lane first
+
+- Development sync lane: `origin/codex/lobster-dev`
+- Stable deployment lane: `origin/main`
+- Runtime checkouts deploy only `origin/main`
+- If a host currently has local development work in progress, do not use that dirty checkout as the stable deployment controller. Use a clean control checkout or the runtime checkout itself.
+
 ## 1. Start a new optimization
 
 Always write the task down in this format first:
@@ -24,7 +31,7 @@ If the task changes prompts, routing rules, shared config meaning, or shared wor
 
 ## 3. Run the minimum verification
 
-From the dev repo:
+From a clean repo checkout:
 
 ```bash
 pnpm lobster:verify
@@ -32,24 +39,38 @@ pnpm lobster:verify
 
 This kit-level verification checks:
 
-- Required files exist
+- Required files, SOP references, and memory pointers exist
 - Deploy scripts still include lock, sync, test, restart, health-check, and rollback stages
 - PM2 and scheduling examples remain present
 - The real `main` and `codex-ops` config rewrites correctly for Windows and Mac runtime roots
 
-If you also changed real agent logic, run the smallest repo test that covers the touched behavior before deploy.
+If you also changed real agent logic, run the smallest repo test that covers the touched behavior before any deploy or promotion.
 
-## 4. Deploy
+## 4. Promote to stable deployment
+
+Only promote approved revisions from `origin/codex/lobster-dev` to `origin/main`.
+
+Rules:
+
+- Do not deploy directly from the development branch.
+- Update `ops/devops-log.md` before promotion.
+- If another host must follow up, update `ops/sync-manifest.md` before promotion.
+
+## 5. Deploy the stable branch
+
+Steady-state deploys should be triggered from the runtime checkout so the deploy tooling matches the target stable revision.
 
 Mac:
 
 ```bash
+cd "$LOBSTER_RUNTIME_ROOT"
 bash scripts/mac/deploy-lobster-runtime.sh
 ```
 
 Windows:
 
 ```powershell
+Set-Location $env:LOBSTER_RUNTIME_ROOT
 powershell -ExecutionPolicy Bypass -File scripts/windows/deploy-lobster-runtime.ps1
 ```
 
@@ -64,13 +85,13 @@ Both deploy scripts:
 - Update the last-success snapshot
 - Roll back automatically if something breaks
 
-## 5. After every meaningful change
+## 6. After every meaningful change
 
 - Append an entry to `ops/devops-log.md`
 - If the other host must mirror part of the change, add it to `ops/sync-manifest.md`
 - Keep local credentials and `.env` out of Git
 
-## 6. Pause conditions
+## 7. Pause conditions
 
 Pause and ask for confirmation if any of these happen:
 
@@ -87,16 +108,18 @@ When paused, report:
 3. Whether it is an engineering issue or a business-logic issue
 4. One to three candidate resolutions
 
-## 7. First-time host setup
+## 8. First-time host setup
+
+Read `ops/lobster/mac-first-sync-and-deploy.txt` for the Mac bootstrap pack.
 
 Mac:
 
 ```bash
 cp .env.example .env
 pnpm install
-pm2 start ops/lobster/pm2/ecosystem.mac.cjs --only lobster-runtime-mac
-pm2 save
-crontab ops/lobster/cron/mac.crontab.example
+bash scripts/mac/sync-lobster-runtime.sh
+cd "$LOBSTER_RUNTIME_ROOT"
+bash scripts/mac/deploy-lobster-runtime.sh
 ```
 
 Windows:
@@ -104,12 +127,12 @@ Windows:
 ```powershell
 Copy-Item .env.example .env
 pnpm install
-pm2 start ops/lobster/pm2/ecosystem.windows.cjs --only lobster-runtime-windows
-pm2 save
-powershell -ExecutionPolicy Bypass -File scripts/windows/register-lobster-runtime-task.ps1
+powershell -ExecutionPolicy Bypass -File scripts/windows/sync-lobster-runtime.ps1
+Set-Location $env:LOBSTER_RUNTIME_ROOT
+powershell -ExecutionPolicy Bypass -File scripts/windows/deploy-lobster-runtime.ps1
 ```
 
-## 8. Manual rollback
+## 9. Manual rollback
 
 Use the last good revision if the host did not self-recover:
 

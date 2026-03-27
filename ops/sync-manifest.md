@@ -1,13 +1,29 @@
 # Cross-Host Sync Manifest
 
-## Purpose
-- Share Windows-side OpenClaw engineering changes with the Mac Lobster deployment.
-- Give other agents a stable place to look for reusable DevOps context.
+## Canonical policy
+
+- `ops/lobster/SOP.md` is the source of truth for Lobster cross-host sync and deployment.
+- `.agents/skills/lobster-sync-deploy/SKILL.md` is the reusable agent workflow for the same policy.
+- `agents/my-agent/memory/lobster-sync-deploy-sop.md` and `agents/codex-ops/memory/lobster-sync-deploy-sop.md` keep the policy in long-term agent memory.
+
+## Branch model
+
+- `origin` points to the operator-owned fork used by both hosts.
+- `upstream` points to `https://github.com/openclaw/openclaw.git`.
+- `origin/codex/lobster-dev` is the shared development branch for Windows and Mac.
+- `origin/main` is the stable deployment branch for runtime hosts.
+- Development sync uses `origin/codex/lobster-dev`.
+- Stable deployment uses `origin/main`.
 
 ## Sync sources
+
 - `ops/devops-log.md`
 - `ops/lobster/*`
+- `.agents/skills/lobster-sync-deploy/SKILL.md`
+- `agents/my-agent/memory/lobster-sync-deploy-sop.md`
+- `agents/codex-ops/memory/lobster-sync-deploy-sop.md`
 - `ops/hosts/windows-openclaw.md`
+- `ops/hosts/mac-lobster-sync.md`
 - `config/openclaw.json`
 - `start-gateway.ps1`
 - `start-gateway-supervisor.ps1`
@@ -19,26 +35,29 @@
 - `agents/my-agent/*`
 - `agents/codex-ops/*`
 
-## Sync rules
-- Append every meaningful OpenClaw or Codex iteration to `ops/devops-log.md`.
-- If a change is Windows-specific, record why it is Windows-only.
-- If a change should be mirrored on the Mac Lobster host, add a task in the `Pending Mac Sync` section.
-- Prefer git-based sync for repo files; avoid one-off manual copy when possible.
+## Standard handoff rules
 
-## Pending Mac Sync
-- Recreate the dual-agent pattern on Mac:
-  - primary chat agent
-  - coding / DevOps execution agent
-- Mirror the hardened routing policy:
-  - lightweight dialogue stays on the chat agent
-  - any code, script, deployment, config, log, command-execution, or troubleshooting request must route to the Codex execution agent first
-  - persist the routing rule in both `agents/<chat-agent>/AGENTS.md` and `agents/<chat-agent>/MEMORY.md`
-- Port the DevOps logging convention to the Mac host.
-- Review startup scripts and translate Windows-specific port-handling logic into macOS equivalents.
-- Verify the Mac host's gateway port strategy and conflict diagnosis flow.
-- Bootstrap the new dual-platform PM2 and deploy flow on the Mac host.
-- Keep runtime `.env`, credentials, and `.deploy-state/` machine-local on both hosts.
-- Validate the rendered runtime config on Mac so `main` and `codex-ops` use the Mac runtime checkout and Mac-local Codex binary.
+- Append every meaningful OpenClaw or Codex iteration to `ops/devops-log.md`.
+- If a change is Windows-specific or Mac-specific, record why it stays platform-local.
+- If another host must continue development, sync `origin/codex/lobster-dev`.
+- If another host must self-deploy, wait until the approved revision is promoted to `origin/main`.
+- Prefer Git-based sync for repo files. Do not hand-copy repo code between hosts.
+- Keep `.env`, credentials, `.openclaw-state/`, `.deploy-state/`, cache, and logs machine-local.
+
+## Standing cross-host checks
+
+- Keep `main` mapped to `agents/my-agent`.
+- Keep `codex-ops` mapped to `agents/codex-ops`.
+- Validate `scripts/lobster/render-runtime-config.mjs` on each host after path or startup changes.
+- Verify the target host can resolve `node`, `pnpm`, `pm2`, and `codex` before stable deployment.
+- Trigger steady-state deployment from the runtime checkout so deploy tooling matches the target `origin/main` revision.
+
+## Current follow-up queue
+
+- Keep the Lobster SOP files and skill in sync on both hosts.
+- Before each future cross-host release, run `pnpm lobster:verify` and the smallest direct behavior test for the changed surface.
+- Pause when a platform workaround would force a shared prompt, routing, or config semantic change.
 
 ## Last updated
-- 2026-03-26 14:42 Asia/Shanghai by windows-openclaw
+
+- 2026-03-27 15:35 Asia/Shanghai by windows-openclaw
