@@ -29,10 +29,11 @@ Use this skill when the task involves Lobster cross-host development sync, stabl
 1. Identify the business goal, scope, core-logic risk, smallest files, and smallest verification.
 2. Change shared files first, then platform-specific files.
 3. Run `pnpm lobster:verify` plus the smallest direct test for the touched behavior.
-4. Append `ops/devops-log.md`.
-5. If another host must follow up, update `ops/sync-manifest.md`.
-6. Promote approved revisions from `origin/codex/lobster-dev` to `origin/main`.
-7. Trigger deployment from the runtime checkout so the deploy tooling matches the target `origin/main` revision.
+4. Run `pnpm lobster:sync-curate -- --files <changed-file> ...` or let the script auto-detect the current change set when Git is available.
+5. Append `ops/devops-log.md`.
+6. If another host must follow up, review the refreshed `ops/sync-manifest.md` and `ops/lobster/sync-pack/auto-sync-pack.md`.
+7. Promote approved revisions from `origin/codex/lobster-dev` to `origin/main`.
+8. Trigger deployment from the runtime checkout so the deploy tooling matches the target `origin/main` revision.
 
 ## Auto-fix boundary
 

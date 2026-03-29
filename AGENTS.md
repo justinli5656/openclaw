@@ -1,3 +1,150 @@
+# Lobster Project Rules
+
+## Goal
+Keep Mac and Windows agents functionally consistent.
+
+---
+
+## Architecture
+
+Shared:
+- business logic
+- prompts
+- rules
+
+Platform-specific:
+- scripts
+- paths
+- process control
+
+Rule:
+function consistency > implementation consistency
+
+---
+
+## Development Rules
+
+- implement shared logic first
+- then platform adaptation
+- minimal change only
+- one task at a time
+- no unrelated refactor
+
+---
+
+## Platform Rules
+
+- NEVER copy platform code
+- MUST adapt per OS
+- keep platform logic isolated
+
+---
+
+## Runtime Rules
+
+- runtime is execution only
+- NEVER edit runtime manually
+
+Sync rule:
+git fetch origin
+git reset --hard origin/main
+
+---
+
+## Testing Strategy
+
+- common -> test both
+- mac change -> mac focus + windows smoke
+- windows change -> windows focus + mac smoke
+
+---
+
+## Deployment
+
+Steps:
+lock -> snapshot -> pull -> install -> restart -> check -> rollback
+
+---
+
+## Principle
+
+simple > complex
+stable > perfect
+working > theoretical
+
+## Rule Layers And Token Control
+
+- L1 is permanent and minimal. Keep only core principles resident: result first, design before code, avoid overbuilding, UI must follow product logic, score only at key checkpoints, and evolve the system after meaningful completion.
+- L2 is skill-loaded. Load detailed rules only when the current task matches the needed skill, such as UI, QA, density, multi-agent, or retrospective work.
+- L3 is project-local. Keep project-specific UI demands, business constraints, special interactions, and stack limits only for the current project, then clear them after the project ends.
+- Do not keep all UI, scoring, and retrospective rules resident at the same time.
+- Prefer light mode by default: small tasks do not need the full pipeline, full scoring, or every skill.
+- Switch to heavy mode only at key checkpoints: page refactors, module completion, delivery prep, or retrospective.
+- Compress rules into this format whenever possible: when X happens, do Y; if Z appears, send it back.
+- Rule priority is: current user goal -> required task skill -> core quality rules -> optional enhancements.
+- If a rule is unrelated to the current task, do not load it.
+
+## Autonomous Dev Pipeline
+
+- Treat non-trivial work as an autonomous development pipeline, not as one freeform generation pass.
+- The required pipeline is: Goal Parser -> Task Planner -> UI System -> Code Generator -> QA System -> Iteration Loop -> Deployment Prep -> Self Evolution.
+- Goal Parser: infer the real goal, hidden requirements, and project type before implementation starts.
+- Task Planner: split work into UI, interaction, system or logic, data, and automation tasks with a clear execution order.
+- UI System: route applicable surfaces through `.agents/skills/interaction-quality/SKILL.md` and `.agents/skills/ui-react-templates/SKILL.md` before page code is written.
+- Code Generator: implement from the selected plan and template rather than improvising structure from scratch.
+- QA System: score Architecture, Code, UI, Interaction, and Density on a 1-5 scale at meaningful checkpoints.
+- Rework is mandatory when any score is 3 or lower, when the input path is missing, when the interaction loop is incomplete, when density is too thin or too cluttered, or when the surface feels like a log or admin console instead of a product.
+- Iteration Loop: keep the user goal fixed, simplify the implementation, and regenerate until the work clears the quality bar.
+- Deployment Prep: do not treat code as complete until validation, usage notes, and direct verification paths are ready.
+- Self Evolution: after meaningful completion, use retrospective output to update rules, templates, or workflows when the problem is repeated or high-value.
+- Do not skip design, QA, or iteration on the way to delivery.
+- Use this pipeline in heavy mode for non-trivial work; for small tasks, keep only the minimum stages that protect quality.
+
+## Long-Task Stability Rules
+
+Do not run long tasks in one continuous session.
+Always work in phases with checkpoints and resumable context.
+
+Standard workflow:
+1. `/plan`
+2. execute in small steps
+3. detect state
+4. `/checkpoint` when needed
+5. `/resume` from checkpoint or a new session when needed
+
+Rules:
+- Plan before coding: define goal, scope, steps, and risks before implementation.
+- Prefer small incremental changes and validate each step before continuing.
+- Do not rework completed modules unless the checkpoint shows they are still incomplete.
+- After each step, check for performance, quality, and context drift.
+- Use `normal`, `warning`, and `break` as the default task states.
+- Stop and checkpoint on repeated failed fixes, repeated goal drift, forgotten constraints, confusing context, or clear performance degradation.
+- Always refresh checkpoints at phase boundaries, pauses, before major refactors, and before or after critical changes.
+- `ops/lobster/checkpoint.md` must capture the original goal, current phase, completed work, modified files, pending tasks by priority, key constraints, risks, next step, and interruption reason when present.
+- `ops/lobster/next_prompt.txt` must capture the goal, current progress, remaining tasks, constraints, and execution rules for the next session.
+- Resume by reading the checkpoint first, summarizing the state, confirming goal, progress, remaining tasks, and constraints, then taking the smallest valid next step.
+- Do not rely on old conversation context when a checkpoint exists.
+- Acceleration is allowed for small scoped edits and single-file changes, but not for architecture changes, multi-file refactors, deployment, or critical logic changes.
+- Use Git checkpoints before and after major changes when safe so rollback stays simple.
+- At the end of each phase, output a summary, changed files, remaining tasks, next phase plan, constraints, and risks, then refresh the checkpoint bundle.
+
+## Multi-Agent Orchestration
+
+- Multi-agent work is opt-in. Use it only when the user explicitly asks for delegation, sub-agents, or parallel agent work.
+- When multi-agent mode is enabled, use `.agents/skills/multi-agent-orchestrator/SKILL.md`.
+- Keep core roles separate: Orchestrator, Planner, Builder, Reviewer, Tester, and Memory.
+- Do not let a Builder self-approve completion. A task is complete only after Reviewer and Tester both pass it.
+- Run approved multi-agent tasks through explicit artifacts such as `task_plan.md`, `task_queue.json`, `review_report.md`, `test_report.md`, and the checkpoint bundle.
+
+## UI Skill Dispatch
+
+- UI work must be classified before implementation. Do not freeform a page when an existing UI type fits.
+- Match user-facing surfaces to `chat`, `agent`, `dashboard`, `form`, or `auth` before building.
+- Use `.agents/skills/interaction-quality/SKILL.md` to enforce structure, state coverage, and interaction completeness for those page types.
+- For React or Next.js UI implementation, use `.agents/skills/ui-react-templates/SKILL.md` after the page type is chosen.
+- Use `frontend-skill` after the structure is defined when the task also needs stronger visual direction.
+- Reject product-facing UI that looks like a raw log viewer, dense admin panel, or test page.
+
 # Repository Guidelines
 
 - Repo: https://github.com/openclaw/openclaw
@@ -163,6 +310,8 @@
 - Use `$openclaw-parallels-smoke` at `.agents/skills/openclaw-parallels-smoke/SKILL.md` for Parallels smoke, rerun, upgrade, debug, and result-interpretation workflows across macOS, Windows, and Linux guests.
 - For the macOS Discord roundtrip deep dive, use the narrower `.agents/skills/parallels-discord-roundtrip/SKILL.md` companion skill.
 - Never edit `node_modules` (global/Homebrew/npm/git installs too). Updates overwrite. Skill notes go in `tools.md` or `AGENTS.md`.
+- When adding, removing, renaming, or materially updating a skill, update the root `tools.md` registry in the same change. Treat this as a shared rule for Codex work, OpenClaw-side workflows, and the Mac Lobster workflow so every surface discovers the same current skill set.
+- When a task changes Lobster cross-host behavior, shared repo logic needed on another host, platform runtime scripts, or rules and memories used for host handoff, run `pnpm lobster:sync-curate` before finishing the task and keep `ops/sync-manifest.md` plus `ops/lobster/sync-pack/auto-sync-pack.md` current without waiting for an explicit sync reminder.
 - If you need local-only `.agents` ignores, use `.git/info/exclude` instead of repo `.gitignore`.
 - When adding a new `AGENTS.md` anywhere in the repo, also add a `CLAUDE.md` symlink pointing to it (example: `ln -s AGENTS.md CLAUDE.md`).
 - Signal: "update fly" => `fly ssh console -a flawd-bot -C "bash -lc 'cd /data/clawd/openclaw && git pull --rebase origin main'"` then `fly machines restart e825232f34d058 -a flawd-bot`.
@@ -189,6 +338,7 @@
 
 ## Collaboration / Safety Notes
 
+- Default policy interpretation: when the user states a new strategy or operating rule, treat it as applying to both Codex and OpenClaw-side workflows unless the user explicitly scopes it to only one surface or clearly distinguishes exceptions.
 - When working on a GitHub Issue or PR, print the full URL at the end of the task.
 - When answering questions, respond with high-confidence answers only: verify in code; do not guess.
 - Never update the Carbon dependency.

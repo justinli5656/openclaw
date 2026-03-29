@@ -38,6 +38,17 @@ export type ChatHost = {
   onSlashAction?: (action: string) => void;
 };
 
+const LOBSTER_FRONTEND_COMMAND_PROMPTS: Record<string, string> = {
+  "lobster-sync-mac":
+    "Use codex-ops to sync the Mac Lobster development checkout to `origin/codex/lobster-dev`. Follow `ops/lobster/SOP.md`. Fix routine path, dependency, PM2, cron, port, and command-resolution issues automatically. Pause if shared prompts, routing, config semantics, or business behavior would change. Report the git branch, verification result, and whether a stable deployment is still required.",
+  "lobster-sync-win":
+    "Use codex-ops to sync the Windows Lobster development checkout to `origin/codex/lobster-dev`. Follow `ops/lobster/SOP.md`. Fix routine path, dependency, scheduler, port, and command-resolution issues automatically. Pause if shared prompts, routing, config semantics, or business behavior would change. Report the git branch, verification result, and whether a stable deployment is still required.",
+  "lobster-deploy-mac":
+    "Use codex-ops to deploy the Mac Lobster runtime from `origin/main`. Follow `ops/lobster/SOP.md` and `ops/lobster/mac-first-sync-and-deploy.txt`. Run the stable deployment from the runtime checkout, perform health checks, auto-rollback on failure, and report the deployed revision, health-check result, and codex-ops verification status.",
+  "lobster-deploy-win":
+    "Use codex-ops to deploy the Windows Lobster runtime from `origin/main`. Follow `ops/lobster/SOP.md`. Run the stable deployment from the runtime checkout, perform health checks, auto-rollback on failure, and report the deployed revision, health-check result, and codex-ops verification status.",
+};
+
 export const CHAT_SESSIONS_ACTIVE_MINUTES = 120;
 
 export function isChatBusy(host: ChatHost) {
@@ -271,6 +282,16 @@ async function dispatchSlashCommand(
   args: string,
   sendOpts?: { previousDraft?: string; restoreDraft?: boolean },
 ) {
+  const lobsterPrompt = LOBSTER_FRONTEND_COMMAND_PROMPTS[name];
+  if (lobsterPrompt) {
+    await sendChatMessageNow(host, lobsterPrompt, {
+      refreshSessions: false,
+      previousDraft: sendOpts?.previousDraft,
+      restoreDraft: sendOpts?.restoreDraft,
+    });
+    return;
+  }
+
   switch (name) {
     case "stop":
       await handleAbortChat(host);

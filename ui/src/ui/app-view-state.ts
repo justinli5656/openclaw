@@ -42,6 +42,7 @@ export type AppViewState = {
   password: string;
   loginShowGatewayToken: boolean;
   loginShowGatewayPassword: boolean;
+  loginAuthMode: "token" | "password";
   tab: Tab;
   onboarding: boolean;
   basePath: string;
@@ -364,6 +365,8 @@ export type AppViewState = {
     handleDebugCall: () => Promise<void>;
     handleRunUpdate: () => Promise<void>;
     setPassword: (next: string) => void;
+    setLoginAuthMode: (next: "token" | "password") => void;
+    handleLoginConnect: () => void;
     setChatMessage: (next: string) => void;
     handleSendChat: (messageOverride?: string, opts?: { restoreDraft?: boolean }) => Promise<void>;
     handleAbortChat: () => Promise<void>;

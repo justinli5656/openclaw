@@ -14,9 +14,11 @@ import {
   renderChatSessionSelect,
   renderTab,
   renderSidebarConnectionStatus,
+  switchChatModel,
   renderTopbarThemeModeToggle,
   switchChatSession,
 } from "./app-render.helpers.ts";
+import { resolveChatModelSelectState } from "./chat-model-select-state.ts";
 import type { AppViewState } from "./app-view-state.ts";
 import { loadAgentFileContent, loadAgentFiles, saveAgentFile } from "./controllers/agent-files.ts";
 import { loadAgentIdentities, loadAgentIdentity } from "./controllers/agent-identity.ts";
@@ -391,6 +393,15 @@ export function renderApp(state: AppViewState) {
     state.cronForm.deliveryMode === "webhook"
       ? rawDeliveryToSuggestions.filter((value) => isHttpUrl(value))
       : rawDeliveryToSuggestions;
+  const overviewModelState = resolveChatModelSelectState(state);
+  const overviewModelBusy =
+    state.chatLoading ||
+    state.chatSending ||
+    Boolean(state.chatRunId) ||
+    state.chatStream !== null ||
+    (state.chatModelsLoading && overviewModelState.options.length === 0) ||
+    !state.connected ||
+    !state.client;
 
   return html`
     ${renderCommandPalette({
@@ -650,6 +661,11 @@ export function renderApp(state: AppViewState) {
                 overviewLogLines: state.overviewLogLines,
                 showGatewayToken: state.overviewShowGatewayToken,
                 showGatewayPassword: state.overviewShowGatewayPassword,
+                chatDraft: state.chatMessage,
+                modelCurrentOverride: overviewModelState.currentOverride,
+                modelDefaultLabel: overviewModelState.defaultLabel,
+                modelOptions: overviewModelState.options,
+                modelDisabled: overviewModelBusy,
                 onSettingsChange: (next) => state.applySettings(next),
                 onPasswordChange: (next) => (state.password = next),
                 onSessionKeyChange: (next) => {
@@ -673,6 +689,30 @@ export function renderApp(state: AppViewState) {
                 onRefresh: () => state.loadOverview(),
                 onNavigate: (tab) => state.setTab(tab as import("./navigation.ts").Tab),
                 onRefreshLogs: () => state.loadOverview(),
+                onChatDraftChange: (next) => {
+                  state.chatMessage = next;
+                },
+                onStartChat: () => {
+                  state.setTab("chat");
+                },
+                onOpenChat: () => {
+                  state.setTab("chat");
+                },
+                onNewTopic: async () => {
+                  state.setTab("chat");
+                  await state.handleSendChat("/new", { restoreDraft: true });
+                },
+                onOpenSession: (sessionKey) => {
+                  switchChatSession(state, sessionKey);
+                  state.setTab("chat");
+                },
+                onQuickCommand: (command) => {
+                  state.chatMessage = command.endsWith(" ") ? command : `${command} `;
+                  state.setTab("chat");
+                },
+                onSwitchModel: async (nextModel) => {
+                  await switchChatModel(state, nextModel);
+                },
               })
             : nothing
         }

@@ -87,8 +87,9 @@ Both deploy scripts:
 
 ## 6. After every meaningful change
 
+- Run `pnpm lobster:sync-curate -- --files <changed-file> ...` or let it auto-detect the active Git change set when available.
 - Append an entry to `ops/devops-log.md`
-- If the other host must mirror part of the change, add it to `ops/sync-manifest.md`
+- Review the refreshed `ops/sync-manifest.md` and `ops/lobster/sync-pack/auto-sync-pack.md`
 - Keep local credentials and `.env` out of Git
 
 ## 7. Pause conditions

@@ -38,10 +38,11 @@ This is the canonical policy for Lobster cross-host development sync and stable 
    - smallest verification required
 3. Change shared logic first, then platform adapters.
 4. Run `pnpm lobster:verify` plus the smallest direct behavior test for the touched surface.
-5. Append `ops/devops-log.md`.
-6. If another host must follow up, update `ops/sync-manifest.md`.
-7. Promote deployable commits from `origin/codex/lobster-dev` to `origin/main`.
-8. Standby hosts deploy only after `origin/main` has the approved revision.
+5. Run `pnpm lobster:sync-curate -- --files <changed-file> ...` or let it auto-detect the active Git change set when available.
+6. Append `ops/devops-log.md`.
+7. If another host must follow up, review the refreshed `ops/sync-manifest.md` and `ops/lobster/sync-pack/auto-sync-pack.md`.
+8. Promote deployable commits from `origin/codex/lobster-dev` to `origin/main`.
+9. Standby hosts deploy only after `origin/main` has the approved revision.
 
 ## Compatibility guardrails
 

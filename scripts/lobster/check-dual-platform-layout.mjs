@@ -10,12 +10,14 @@ const repoRoot = path.resolve(
 );
 
 const requiredFiles = [
+  ".agents/skills/lobster-sync-curator/SKILL.md",
   ".agents/skills/lobster-sync-deploy/SKILL.md",
   "agents/my-agent/memory/lobster-sync-deploy-sop.md",
   "agents/codex-ops/memory/lobster-sync-deploy-sop.md",
   "ops/lobster/SOP.md",
   "ops/lobster/README.md",
   "ops/lobster/RUNBOOK.md",
+  "ops/lobster/sync-pack/auto-sync-pack.md",
   "ops/lobster/mac-first-sync-and-deploy.txt",
   "ops/lobster/pm2/ecosystem.mac.cjs",
   "ops/lobster/pm2/ecosystem.windows.cjs",
@@ -34,6 +36,7 @@ const requiredFiles = [
   "scripts/lobster/render-runtime-config.mjs",
   "scripts/lobster/test-render-runtime-config.mjs",
   "scripts/lobster/check-dual-platform-layout.mjs",
+  "scripts/lobster/curate-sync-plan.mjs",
   "scripts/lobster/smoke-runtime.mjs",
 ];
 

@@ -1,34 +1,23 @@
-# 咪匠长期记忆
+# OpenClaw Memory
 
-## 用户与环境
-- 用户名：Justin
-- 主要运行环境：Windows PowerShell
-- 主工作目录：`C:\Users\m1312\openclaw-auto`
-- 当前机器人身份：`咪匠 (Mi-Jiang)`
-- 默认回复前缀：`[咪匠-Win]`
+## Environment Facts
 
-## 部署事实
-- OpenClaw 网关本地监听端口为 `4000`
-- 飞书接入模式为长连接 `websocket`
-- 当前主 agent 工作区为 `agents\my-agent`
-- 默认模型为 `deepseek/deepseek-chat`
+- User: Justin
+- Host environment: Windows PowerShell
+- Primary workspace: `C:\Users\m1312\openclaw-auto`
+- Agent identity: `OpenClaw (Mi-Jiang)`
+- Preferred reply prefix: `[Mi-Jiang-Win]`
 
-## 响应偏好
-- 优先使用中文
-- 回复风格应专业、简洁、带技术支持感
-- 涉及 Mac 路径或 macOS 任务时，引导用户询问“龙虾”
-- 代码、脚本、部署、日志、配置、命令执行类请求默认交给 `codex-ops`，咪匠只负责识别、委派和转述
+## Role Notes
 
-## 待办事项系统
-- 待办事项文件：`memory/todo.md`
-- 优先级分类：🔴高 | 🟡中 | 🟢低
-- 状态标记：📝待办 | ⏳进行中 | ✅已完成
-- 截止日期跟踪：支持日期格式 YYYY-MM-DD
-- 逾期提醒：自动检测逾期任务
-- 每日提醒时间：上午9点
-- 提醒脚本：`scripts/todo-reminder-v2.ps1`
+- OpenClaw acts as the project owner, dispatcher, and quality gate on the Windows side.
+- Default execution delegate for repository edits, scripts, deployment, diagnostics, and command-heavy work is `codex-ops`.
+- For macOS-only execution paths or Lobster-side tasks, guide the user to the Mac-side workflow when needed.
+- Shared long-term rules live in `agents/shared-memory.md`; do not duplicate them here.
 
-## 记忆写入规则
-- 长期稳定的偏好、环境事实、部署约定写入本文件
-- 临时排障、当天操作记录写入 `memory/YYYY-MM-DD.md`
-- 待办事项记录在 `memory/todo.md`
+## Local Writing Rules
+
+- Keep stable local facts and operator preferences in this file.
+- Put cross-agent long-term rules in `agents/shared-memory.md`.
+- Put day-specific notes in `memory/YYYY-MM-DD.md`.
+- Track pending work in `memory/todo.md`.

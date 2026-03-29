@@ -110,6 +110,9 @@ Mac and Windows should each keep their own real `.env`; do not sync it.
 
 - `scripts/lobster/check-dual-platform-layout.mjs`
   - Verifies the expected cross-platform kit files, SOP, memory pointers, and package entrypoints exist.
+- `scripts/lobster/curate-sync-plan.mjs`
+  - Classifies changed files into shared Git sync, platform-specific sync, sync-pack review items, and local-only exclusions.
+  - Refreshes `ops/sync-manifest.md` and `ops/lobster/sync-pack/auto-sync-pack.md`.
 - `scripts/lobster/smoke-runtime.mjs`
   - Verifies deploy scripts still contain lock, sync, test, restart, health-check, and rollback stages.
 - `scripts/lobster/render-runtime-config.mjs`
@@ -136,6 +139,8 @@ Mac and Windows should each keep their own real `.env`; do not sync it.
   - Runs port and OpenClaw probe checks after deploy.
 - `scripts/windows/register-lobster-runtime-task.ps1`
   - Registers a Windows Scheduled Task for periodic runtime sync and deploy.
+
+After meaningful Lobster or cross-host changes, run `pnpm lobster:sync-curate -- --files <changed-file> ...` or let the script auto-detect the current Git change set when available.
 
 ## PM2 hosting
 

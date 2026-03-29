@@ -7,9 +7,22 @@ const { setLastActiveSessionKeyMock } = vi.hoisted(() => ({
   setLastActiveSessionKeyMock: vi.fn(),
 }));
 
+const { sendChatMessageMock } = vi.hoisted(() => ({
+  sendChatMessageMock: vi.fn(),
+}));
+
 vi.mock("./app-settings.ts", () => ({
   setLastActiveSessionKey: (...args: unknown[]) => setLastActiveSessionKeyMock(...args),
 }));
+
+vi.mock("./controllers/chat.ts", async (importActual) => {
+  const actual = await importActual<typeof import("./controllers/chat.ts")>();
+  return {
+    ...actual,
+    sendChatMessage: (...args: Parameters<typeof actual.sendChatMessage>) =>
+      sendChatMessageMock(...args),
+  };
+});
 
 let handleSendChat: typeof import("./app-chat.ts").handleSendChat;
 let refreshChatAvatar: typeof import("./app-chat.ts").refreshChatAvatar;
@@ -20,10 +33,12 @@ async function loadChatHelpers(): Promise<void> {
 }
 
 function makeHost(overrides?: Partial<ChatHost>): ChatHost {
-  return {
+  const host = {
     client: null,
     chatMessages: [],
     chatStream: null,
+    chatStreamSegments: [],
+    chatToolMessages: [],
     connected: true,
     chatMessage: "",
     chatAttachments: [],
@@ -39,9 +54,13 @@ function makeHost(overrides?: Partial<ChatHost>): ChatHost {
     chatModelsLoading: false,
     chatModelCatalog: [],
     refreshSessionsAfterChat: new Set<string>(),
+    toolStreamById: new Map(),
+    toolStreamOrder: [],
+    toolStreamSyncTimer: null,
     updateComplete: Promise.resolve(),
     ...overrides,
   };
+  return host as unknown as ChatHost;
 }
 
 describe("refreshChatAvatar", () => {
@@ -91,6 +110,8 @@ describe("refreshChatAvatar", () => {
 describe("handleSendChat", () => {
   beforeEach(async () => {
     setLastActiveSessionKeyMock.mockReset();
+    sendChatMessageMock.mockReset();
+    sendChatMessageMock.mockResolvedValue("run-1");
     await loadChatHelpers();
   });
 
@@ -152,6 +173,23 @@ describe("handleSendChat", () => {
       kind: "qualified",
       value: "openai/gpt-5-mini",
     });
+  });
+
+  it("expands fixed Lobster slash commands into standardized deploy requests", async () => {
+    const host = makeHost({
+      chatMessage: "/lobster-deploy-mac",
+    });
+
+    await handleSendChat(host);
+
+    expect(sendChatMessageMock).toHaveBeenCalledTimes(1);
+    expect(sendChatMessageMock.mock.calls[0]?.[1]).toContain(
+      "Use codex-ops to deploy the Mac Lobster runtime from `origin/main`.",
+    );
+    expect(sendChatMessageMock.mock.calls[0]?.[1]).toContain("ops/lobster/SOP.md");
+    expect(sendChatMessageMock.mock.calls[0]?.[1]).toContain(
+      "ops/lobster/mac-first-sync-and-deploy.txt",
+    );
   });
 });
 

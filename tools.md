@@ -34,10 +34,18 @@ This file is the canonical registry for skills used with this workspace by both 
 
 ## Repo-Local OpenClaw Skills
 
+- `interaction-quality`
+  Product-grade UI skill dispatch, interaction-loop, state-design, density control, automation-visibility, and UX quality gate for AI-facing surfaces.
+- `ui-react-templates`
+  React and Next.js UI template generator for chat, agent, dashboard, form, and auth surfaces after page-type routing.
 - `mintlify-docs`
   OpenClaw Mintlify docs workflow, link rules, and i18n boundaries.
+- `lobster-sync-curator`
+  Auto-classify cross-host candidates into `ops/sync-manifest.md` and the Lobster sync-pack.
 - `lobster-sync-deploy`
   Lobster cross-host development sync, stable deployment, rollback, and pause-condition workflow.
+- `multi-agent-orchestrator`
+  Approved multi-agent orchestration workflow with role separation, queueing, review, test, and memory handoff.
 - `openclaw-self-evolution`
   Turn repeated OpenClaw work into reusable local skills and references.
 - `openclaw-pr-maintainer`
@@ -52,5 +60,7 @@ This file is the canonical registry for skills used with this workspace by both 
   Test memory-growth and heap-snapshot investigation workflow.
 - `parallels-discord-roundtrip`
   Discord roundtrip validation inside the Parallels smoke flow.
+- `retrospective`
+  Lightweight post-project closeout, experience grading, and rule/template extraction workflow.
 - `security-triage`
   OpenClaw security-advisory triage and close-or-keep decisions.

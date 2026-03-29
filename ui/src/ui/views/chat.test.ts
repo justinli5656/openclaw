@@ -217,6 +217,11 @@ function createOverviewProps(overrides: Partial<OverviewProps> = {}): OverviewPr
     overviewLogLines: [],
     showGatewayToken: false,
     showGatewayPassword: false,
+    chatDraft: "",
+    modelCurrentOverride: "",
+    modelDefaultLabel: "Default model",
+    modelOptions: [],
+    modelDisabled: false,
     onSettingsChange: () => undefined,
     onPasswordChange: () => undefined,
     onSessionKeyChange: () => undefined,
@@ -226,6 +231,13 @@ function createOverviewProps(overrides: Partial<OverviewProps> = {}): OverviewPr
     onRefresh: () => undefined,
     onNavigate: () => undefined,
     onRefreshLogs: () => undefined,
+    onChatDraftChange: () => undefined,
+    onStartChat: () => undefined,
+    onOpenChat: () => undefined,
+    onNewTopic: () => undefined,
+    onOpenSession: () => undefined,
+    onQuickCommand: () => undefined,
+    onSwitchModel: () => undefined,
     ...overrides,
   };
 }
@@ -458,7 +470,7 @@ describe("chat view", () => {
     render(renderOverview(props), container);
     await Promise.resolve();
 
-    let select = container.querySelector<HTMLSelectElement>("select");
+    let select = container.querySelector<HTMLSelectElement>('[data-overview-locale-select="true"]');
     expect(i18n.getLocale()).toBe("en");
     expect(select?.value).toBe("zh-CN");
     expect(select?.selectedOptions[0]?.textContent?.trim()).toBe("简体中文 (Simplified Chinese)");
@@ -467,7 +479,7 @@ describe("chat view", () => {
     render(renderOverview(props), container);
     await Promise.resolve();
 
-    select = container.querySelector<HTMLSelectElement>("select");
+    select = container.querySelector<HTMLSelectElement>('[data-overview-locale-select="true"]');
     expect(select?.value).toBe("zh-CN");
     expect(select?.selectedOptions[0]?.textContent?.trim()).toBe("简体中文 (简体中文)");
 

@@ -88,4 +88,30 @@ describe("parseSlashCommand", () => {
       args: "",
     });
   });
+
+  it("registers fixed Lobster sync and deploy shortcuts as local commands", () => {
+    expect(SLASH_COMMANDS.find((entry) => entry.key === "lobster-sync-mac")).toMatchObject({
+      name: "lobster-sync-mac",
+      executeLocal: true,
+      category: "agents",
+    });
+    expect(SLASH_COMMANDS.find((entry) => entry.key === "lobster-sync-win")).toMatchObject({
+      name: "lobster-sync-win",
+      aliases: ["lobster-sync-windows"],
+      executeLocal: true,
+    });
+    expect(SLASH_COMMANDS.find((entry) => entry.key === "lobster-deploy-mac")).toMatchObject({
+      name: "lobster-deploy-mac",
+      executeLocal: true,
+    });
+    expect(SLASH_COMMANDS.find((entry) => entry.key === "lobster-deploy-win")).toMatchObject({
+      name: "lobster-deploy-win",
+      aliases: ["lobster-deploy-windows"],
+      executeLocal: true,
+    });
+    expect(parseSlashCommand("/lobster-deploy-mac")).toMatchObject({
+      command: { key: "lobster-deploy-mac", executeLocal: true },
+      args: "",
+    });
+  });
 });

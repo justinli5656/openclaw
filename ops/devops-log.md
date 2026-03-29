@@ -103,3 +103,51 @@ Append new entries; do not rewrite older entries unless correcting facts.
 - Summary: Added a canonical Lobster cross-host SOP, a repo-local Lobster sync/deploy skill, agent long-term memory pointers, and updated the README, runbook, sync manifest, and Mac command pack to separate `origin/codex/lobster-dev` development sync from `origin/main` stable deployment. The steady-state deploy rule now points hosts at the runtime checkout so deploy tooling matches the stable branch being executed.
 - Files: ops/lobster/SOP.md; .agents/skills/lobster-sync-deploy/SKILL.md; agents/my-agent/memory/lobster-sync-deploy-sop.md; agents/codex-ops/memory/lobster-sync-deploy-sop.md; agents/my-agent/TOOLS.md; agents/codex-ops/TOOLS.md; tools.md; ops/lobster/README.md; ops/lobster/RUNBOOK.md; ops/sync-manifest.md; ops/lobster/mac-first-sync-and-deploy.txt; scripts/lobster/check-dual-platform-layout.mjs
 - Verification: `node scripts/lobster/check-dual-platform-layout.mjs` and `node scripts/lobster/smoke-runtime.mjs`
+
+## 2026-03-27 10:03 Asia/Shanghai | windows-openclaw
+- Topic: Prepare Mac rule sync pack
+- Summary: Created ops/lobster/sync-pack with codex-global-AGENTS.md, repo-root-AGENTS.header.md, and README.md so the Mac Lobster host can mirror the new global Codex policy and repo-level Lobster header via Git instead of manual copy. Mac placement target: ~/.codex/AGENTS.md and repo-root AGENTS.md header merge.
+
+## 2026-03-27 16:11 Asia/Shanghai | windows-openclaw
+- Topic: Codex delivery policy upgrade
+- Summary: Extended the global Codex AGENTS policy and agents/codex-ops instructions with mandatory pre-code analysis, structured requirement design, staged delivery flow, backend/API planning, frontend UI quality constraints, and continuous simplification rules. Updated the Mac sync-pack copy and codex-ops memory so the behavior is durable across hosts and sessions.
+
+## 2026-03-27 16:13 Asia/Shanghai | windows-openclaw
+- Topic: OpenClaw orchestration policy upgrade
+- Summary: Updated agents/my-agent/AGENTS.md and MEMORY.md so the main OpenClaw agent acts as project lead and architecture coordinator: goal parsing, task decomposition, phased delivery, UI quality gating, complexity control, and corrective routing before handing execution to codex-ops.
+
+## 2026-03-27 20:10 Asia/Shanghai | windows-openclaw
+- Topic: Interaction design policy upgrade
+- Summary: Updated Codex global policy, codex-ops agent/memory, and OpenClaw main agent/memory with mandatory interaction-loop, page-state, conversational UX, automation visibility, feedback, first-use guidance, and progressive-disclosure rules. Added explicit rejection criteria so incomplete interaction design is sent back for revision.
+
+## 2026-03-27 20:16 Asia/Shanghai | windows-openclaw
+- Topic: Add interaction-quality skill
+- Summary: Created repo-local skill .agents/skills/interaction-quality with trigger-focused SKILL.md and agents/openai.yaml, and registered it in tools.md. The skill standardizes interaction-loop completeness, state coverage, AI chat recoverability, automation/task visibility, user feedback, first-use guidance, and progressive disclosure checks for OpenClaw and Codex workflows.
+
+## 2026-03-27 20:19 Asia/Shanghai | windows-openclaw
+- Topic: Lightweight quality scoring policy
+- Summary: Updated Codex global policy, codex-ops agent/memory, and OpenClaw main agent/memory with a three-level quality scoring system: L1 lightweight checks by default, L2 only at design/page/module checkpoints, and L3 only before delivery. Standardized the five scoring dimensions, compact scoring output, mandatory rejection conditions, and token-efficiency rules.
+
+## 2026-03-27 20:20 Asia/Shanghai | windows-openclaw
+- Topic: Auto-trigger quality scoring
+- Summary: Refined the quality scoring policy across Codex global rules, codex-ops, and the OpenClaw main agent so scoring is not continuous by default. Added explicit stage triggers, delivery triggers, risk-based L2 auto-triggers, score<=3 rejection, and clearer token-efficiency guidance.
+
+## 2026-03-27 23:51 Asia/Shanghai | windows-openclaw
+- Topic: Post-project retrospective memory
+- Summary: Added a lightweight post-project retrospective and self-evolution mechanism to agents/my-agent/MEMORY.md and agents/codex-ops/MEMORY.md. Projects must now enter a fixed closeout phase after delivery, using six review dimensions, compact output, experience grading (L1/L2/L3), and rule/template extraction focused on preventing repeated rework.
+
+## 2026-03-27 23:54 Asia/Shanghai | windows-openclaw
+- Topic: Interaction-quality skill includes OpenClaw
+- Summary: Updated .agents/skills/interaction-quality so it explicitly serves both OpenClaw coordination and Codex implementation workflows, and added matching long-term memory notes to agents/my-agent/MEMORY.md and agents/codex-ops/MEMORY.md so the skill is treated as a shared OpenClaw capability rather than a Codex-only rule set.
+
+## 2026-03-27 23:55 Asia/Shanghai | windows-openclaw
+- Topic: Add retrospective skill
+- Summary: Created repo-local skill .agents/skills/retrospective with a compact post-project review workflow for OpenClaw and Codex. The skill standardizes six retrospective dimensions, compact output, L1/L2/L3 experience grading, and follow-up extraction into rules, SOPs, templates, scoring updates, or agent-workflow changes.
+
+## 2026-03-28 11:14 Asia/Shanghai | windows-openclaw
+- Topic: Long-task control SOP
+- Summary: Integrated a staged long-task control SOP into Codex and OpenClaw rules and memory. Added mandatory /plan, /checkpoint, /handoff behavior, 60-minute checkpoint guidance, file-based context externalization, interruption triggers, and reusable templates under ops/lobster/templates for checkpoint, next prompt, handoff, lessons learned, and process improvement.
+
+## 2026-03-28 11:19 Asia/Shanghai | windows-openclaw
+- Topic: Control-console process binding
+- Summary: Bound apps/control-console to the staged control mechanism by adding a directory-level AGENTS.md and a CLAUDE.md fallback copy. The control frontend now defaults to /plan, /checkpoint, /handoff, interaction-quality review, auto-trigger scoring, and retrospective closeout. Also recorded the binding in both OpenClaw and Codex long-term memory. CLAUDE.md is a same-content fallback because Windows symlink creation was blocked by local privilege policy.

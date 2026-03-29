@@ -128,6 +128,7 @@ export class OpenClawApp extends LitElement {
   @state() password = "";
   @state() loginShowGatewayToken = false;
   @state() loginShowGatewayPassword = false;
+  @state() loginAuthMode: "token" | "password" = "token";
   @state() tab: Tab = "chat";
   @state() onboarding = resolveOnboardingMode();
   @state() connected = false;
@@ -567,6 +568,38 @@ export class OpenClawApp extends LitElement {
 
   applySettings(next: UiSettings) {
     applySettingsInternal(this as unknown as Parameters<typeof applySettingsInternal>[0], next);
+  }
+
+  setPassword(next: string) {
+    this.password = next;
+  }
+
+  setLoginAuthMode(next: "token" | "password") {
+    this.loginAuthMode = next;
+    this.loginShowGatewayToken = false;
+    this.loginShowGatewayPassword = false;
+    if (next === "token") {
+      this.password = "";
+      return;
+    }
+    if (this.settings.token.trim()) {
+      this.applySettings({
+        ...this.settings,
+        token: "",
+      });
+    }
+  }
+
+  handleLoginConnect() {
+    if (this.loginAuthMode === "token") {
+      this.password = "";
+    } else {
+      this.applySettings({
+        ...this.settings,
+        token: "",
+      });
+    }
+    this.connect();
   }
 
   setTab(next: Tab) {

@@ -77,6 +77,40 @@ const UI_ONLY_COMMANDS: SlashCommandDef[] = [
     category: "session",
     executeLocal: true,
   },
+  {
+    key: "lobster-sync-mac",
+    name: "lobster-sync-mac",
+    description: "Ask codex-ops to sync the Mac Lobster dev checkout",
+    icon: "terminal",
+    category: "agents",
+    executeLocal: true,
+  },
+  {
+    key: "lobster-sync-win",
+    name: "lobster-sync-win",
+    aliases: ["lobster-sync-windows"],
+    description: "Ask codex-ops to sync the Windows Lobster dev checkout",
+    icon: "terminal",
+    category: "agents",
+    executeLocal: true,
+  },
+  {
+    key: "lobster-deploy-mac",
+    name: "lobster-deploy-mac",
+    description: "Ask codex-ops to deploy the Mac Lobster runtime",
+    icon: "terminal",
+    category: "agents",
+    executeLocal: true,
+  },
+  {
+    key: "lobster-deploy-win",
+    name: "lobster-deploy-win",
+    aliases: ["lobster-deploy-windows"],
+    description: "Ask codex-ops to deploy the Windows Lobster runtime",
+    icon: "terminal",
+    category: "agents",
+    executeLocal: true,
+  },
 ];
 
 const CATEGORY_OVERRIDES: Partial<Record<string, SlashCommandCategory>> = {

@@ -671,6 +671,7 @@
     "lint:web-search-provider-boundaries": "node scripts/check-web-search-provider-boundaries.mjs",
     "lint:webhook:no-low-level-body-read": "node scripts/check-webhook-auth-body-order.mjs",
     "lobster:check": "node scripts/lobster/check-dual-platform-layout.mjs",
+    "lobster:sync-curate": "node scripts/lobster/curate-sync-plan.mjs",
     "lobster:smoke": "node scripts/lobster/smoke-runtime.mjs",
     "lobster:test-config": "node scripts/lobster/test-render-runtime-config.mjs",
     "lobster:verify": "node scripts/lobster/check-dual-platform-layout.mjs && node scripts/lobster/smoke-runtime.mjs && node scripts/lobster/test-render-runtime-config.mjs",
